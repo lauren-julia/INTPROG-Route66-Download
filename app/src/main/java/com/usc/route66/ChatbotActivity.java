@@ -15,10 +15,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.gson.Gson;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -175,7 +177,19 @@ public class ChatbotActivity extends BaseActivity {
                         addResponseToChat("Received an empty response. Please try again.");
                     }
                 } else {
-                    addResponseToChat("HTTP Error " + response.code() + ": Server busy.");
+                    String errorMsg = "HTTP Error " + response.code() + ": Server busy.";
+                    try (ResponseBody errorBody = response.errorBody()) {
+                        if (errorBody != null) {
+                            String rawError = errorBody.string();
+                            ChatResponse errBody = new Gson().fromJson(rawError, ChatResponse.class);
+                            if (errBody != null && errBody.error != null && !errBody.error.isEmpty()) {
+                                errorMsg = "Server error (" + response.code() + "): " + errBody.error;
+                            }
+                        }
+                    } catch (Exception ignored) {
+                        // Fall back to generic HTTP error message
+                    }
+                    addResponseToChat(errorMsg);
                 }
             }
 

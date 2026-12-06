@@ -63,12 +63,11 @@ router.post("/chat", async (req, res) => {
   try {
     console.log("Attempting primary generation via Gemini...");
 
-    const geminiModel = ai.getGenerativeModel({ model: "gemini-2.5-flash" });
-    const geminiResult = await geminiModel.generateContent({
-      contents: [{ role: 'user', parts: [{ text: fullPrompt }] }]
+    const geminiResponse = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: fullPrompt
     });
 
-    const geminiResponse = geminiResult.response;
     const candidate = geminiResponse.candidates?.[0];
 
     // Explicit check for safety blocks or structural errors before returning
@@ -95,7 +94,7 @@ router.post("/chat", async (req, res) => {
     while (retries > 0) {
       try {
         const hfCompletion = await hfClient.chat.completions.create({
-          model: "meta-llama/Meta-Llama-3-8B-Instruct",
+          model: "meta-llama/Llama-3.1-8B-Instruct",
           messages: [
             {
               role: "system",
@@ -117,10 +116,11 @@ router.post("/chat", async (req, res) => {
 
       } catch (hfError) {
         const hfErrorMessage = hfError.message ? hfError.message.toLowerCase() : "";
+        const hfStatus = hfError.status;
         console.error(`Hugging Face attempt failed (Retries left: ${retries - 1}):`, hfError.message);
 
         // Check if the error is a Hugging Face 503 model-loading state
-        if (hfErrorMessage.includes("503") || hfErrorMessage.includes("loading")) {
+        if (hfStatus === 503 || hfErrorMessage.includes("503") || hfErrorMessage.includes("loading")) {
           console.warn(`Hugging Face model is sleeping. Retries remaining: ${retries - 1}. Waiting ${delay/1000}s...`);
           retries--;
 
@@ -134,10 +134,10 @@ router.post("/chat", async (req, res) => {
         }
 
         // Map out regular alternative API errors instantly without looping
-        if (hfErrorMessage.includes("404")) {
+        if (hfStatus === 404 || hfErrorMessage.includes("404")) {
             return res.status(404).json({ error: "Fallback error: Model name not found on Hugging Face." });
         }
-        if (hfErrorMessage.includes("429")) {
+        if (hfStatus === 429 || hfErrorMessage.includes("429")) {
             return res.status(429).json({ error: "Both AI systems overloaded. Please wait and try again." });
         }
 
