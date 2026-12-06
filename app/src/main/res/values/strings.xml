@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Route66</string>
+    <string name="chatbot_header">Lauren Ipsum</string>
+    <string name="ask_me_anything">Ask me anything...</string>
+    <string name="send">Send</string>
+    <string name="typing">Typing...</string>
+    <string name="failed_to_get_response">Failed to get response: </string>
+    <string name="error_prefix">Error: </string>
+    <string name="nearest_gas_stations">Nearest gas stations</string>
+    <string name="cheapest_gas_stations">Cheapest gas stations</string>
+    <string name="best_price_and_distance">Best price and distance</string>
+</resources>

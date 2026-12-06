@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="blue_primary">#1E40AF</color>
+    <color name="blue_light">#DCE6FF</color>
+    <color name="blue_chip_bg">#EFF6FF</color>
+    <color name="blue_chip_text">#1D4ED8</color>
+    <color name="green_chip_bg">#F0FDF4</color>
+    <color name="green_chip_text">#15803D</color>
+    <color name="red_chip_bg">#FEF2F2</color>
+    <color name="red_chip_text">#B91C1C</color>
+    <color name="gray_text">#6B7280</color>
+    <color name="gray_light">#F3F4F6</color>
+    <color name="primary_blue">#2563EB</color>
+    <color name="green">#16A34A</color>
+    <color name="red">#DC2626</color>
+</resources>
